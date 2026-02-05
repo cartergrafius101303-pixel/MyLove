@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Be My Valentine?</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: #1b1b2f;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    p {
+      margin-top: 0;
+      margin-bottom: 25px;
+      font-size: 1.1rem;
+      text-align: center;
+    }
+
+    .buttons {
+      position: relative;
+      width: 300px;
+      height: 150px;
+    }
+
+    button {
+      padding: 12px 25px;
+      font-size: 1.1rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: 0.2s ease;
+      position: absolute;
+    }
+
+    #yesBtn {
+      background: #ff4b5c;
+      color: white;
+      left: 20px;
+      top: 40px;
+      box-shadow: 0 4px 10px rgba(255, 75, 92, 0.5);
+    }
+
+    #yesBtn:hover {
+      transform: scale(1.2);
+    }
+
+    #noBtn {
+      background: #444;
+      color: white;
+      right: 20px;
+      top: 40px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    #fireworksCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+    }
+
+    .try-again {
+      margin-top: 10px;
+      font-size: 1rem;
+      color: #ffcc66;
+    }
+  </style>
+</head>
+<body>
+  <h1>Hey Kylie 💕</h1>
+  <p>Will you be my Valentine?</p>
+
+  <div class="buttons">
+    <button id="yesBtn">Yes</button>
+    <button id="noBtn">No</button>
+  </div>
+
+  <div id="tryAgainMsg" class="try-again"></div>
+
+  <canvas id="fireworksCanvas"></canvas>
+
+  <script>
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const tryAgainMsg = document.getElementById('tryAgainMsg');
+    const canvas = document.getElementById('fireworksCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // Make NO button run away when hovered
+    noBtn.addEventListener('mouseover', () => {
+      const newX = Math.random() * (window.innerWidth - 100);
+      const newY = Math.random() * (window.innerHeight - 100);
+      noBtn.style.left = newX + "px";
+      noBtn.style.top = newY + "px";
+    });
+
+    // No button click
+    noBtn.addEventListener('click', () => {
+      tryAgainMsg.textContent = 'Try again 😏';
+      setTimeout(() => location.reload(), 800);
+    });
+
+    // Yes button click
+    yesBtn.addEventListener('click', () => {
+      document.querySelector('h1').textContent = 'Yay! 🎉';
+      document.querySelector('p').textContent = 'Best decision ever. Happy Valentine’s Day ❤️';
+      document.querySelector('.buttons').style.display = 'none';
+      tryAgainMsg.textContent = '';
+      startFireworks();
+    });
+
+    // Fireworks
+    let particles = [];
+    let animationId;
+
+    function createFirework(x, y) {
+      const colors = ['#ff4b5c', '#ffcc00', '#00e0ff', '#9b5cff', '#ff66c4'];
+      for (let i = 0; i < 60; i++) {
+        const angle = (Math.PI * 2 * i) / 60;
+        const speed = Math.random() * 4 + 2;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    function updateFireworks() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      particles.forEach((p, i) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.03;
+        p.alpha -= 0.01;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          return;
+        }
+
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.globalAlpha = 1;
+
+      if (particles.length > 0) {
+        animationId = requestAnimationFrame(updateFireworks);
+      } else {
+        canvas.style.display = 'none';
+      }
+    }
+
+    function startFireworks() {
+      canvas.style.display = 'block';
+
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => {
+          createFirework(
+            Math.random() * canvas.width,
+            Math.random() * canvas.height * 0.5
+          );
+          if (!animationId) updateFireworks();
+        }, i * 500);
+      }
+    }
+  </script>
+</body>
+</html>
+
